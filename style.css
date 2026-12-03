@@ -1,0 +1,108 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: sans-serif;
+  overflow-x: hidden;
+  background-color: #f4f4f9;
+}
+
+/* 全螢幕布幕畫布 */
+#curtainCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none; /* 讓滑鼠可以直接穿透點擊下方網頁 */
+}
+
+/* 網站主要內容 */
+.main-content {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #333;
+}
+
+
+/* 找到 .curtain-panel 並替換以下內容 */
+.curtain-panel {
+  width: 52%;
+  height: 105%;
+  margin-top: -1%;
+  position: relative;
+  
+  /* 1. 底色改為高飽和度的鮮紅色 */
+  background-color: #81081c;
+  
+  background-image: 
+    /* 2. 第一層波浪：用亮紅高光搭配「深紅」陰影（不用純黑，顏色才不會髒） */
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 77, 109, 0.45) 0px,
+      rgba(128, 0, 20, 0.55) 35px,
+      rgba(239, 35, 60, 0.35) 70px,
+      rgba(100, 0, 15, 0.65) 110px
+    ),
+    /* 3. 第二層細節：加入暖橘紅的反光，提升絲絨的艷麗光澤 */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      rgba(140, 0, 25, 0.35) 23px,
+      rgba(255, 117, 143, 0.25) 47px,
+      transparent 73px
+    ),
+    /* 4. 垂直光影：頂部打上暖亮光，底部陰影調淺 */
+    linear-gradient(
+      180deg,
+      rgba(255, 180, 190, 0.25) 0%,
+      rgba(217, 4, 41, 0) 50%,
+      rgba(90, 0, 15, 0.45) 100%
+    );
+
+  /* 5. 調亮內陰影，保留邊緣立體感但不吃掉鮮艷度 */
+  box-shadow: 
+    inset 0 0 60px rgba(100, 0, 15, 0.5),
+    0 0 25px rgba(0, 0, 0, 0.6);
+
+  /* 維持 4.5 秒的優雅慢速拉開 */
+  transition: transform 7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 設定變形基準點在「左右兩側上方」，模擬布幕被往兩旁上方拉起收攏的物理感 */
+.curtain-left {
+  transform-origin: top left;
+}
+
+.curtain-right {
+  margin-left: -4%; /* 讓左右布幕在正中央微幅交疊 */
+  transform-origin: top right;
+}
+
+/* 拉開時的物理變形：除了往外滑動，還加入橫向擠壓(scaleX)與微幅傾斜(skewX) */
+.curtain-container.open .curtain-left {
+  transform: translateX(-95%) scaleX(0.35) skewX(-6deg);
+}
+
+.curtain-container.open .curtain-right {
+  transform: translateX(95%) scaleX(0.35) skewX(6deg);
+}
+
+
+/* 網站主要內容 */
+.main-content {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: #ffefc5; /* <-- Change this hex code to your desired background color */
+  color: #302103;            /* <-- Change text color so it contrasts with the background */
+}
