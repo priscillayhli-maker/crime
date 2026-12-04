@@ -3,18 +3,114 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>劇院級弧形布幕動畫</title>
+  <title>藝術博物館展覽</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- 用於繪製柔軟弧形布幕的畫布 -->
+  <!-- 鮮艷繪畫顆粒紅布幕 -->
   <canvas id="curtainCanvas"></canvas>
 
-  <!-- 你的網頁實際內容 -->
-  <div class="main-content">
-    <h1></h1>
-    <p></p>
+  <!-- 溫暖奶油黃展牆博物館 -->
+  <main class="museum-hall">
+    
+    <!-- 牆面展示區 -->
+    <div class="gallery-wall">
+      
+      <!-- 彈性畫布容器：自動平分左右空間 -->
+      <div class="art-gallery-board">
+
+        <!-- 左上角：日落海景畫作 -->
+        <div class="custom-painting-left">
+          <img src="painting-left.png" alt="日落海景畫作">
+          <div class="wall-plaque"></div>
+        </div>
+
+        <!-- 中央主畫作 -->
+        <div class="custom-painting-center">
+          <img src="painting-center.png" alt="中央主畫作">
+          <div class="wall-plaque"></div>
+        </div>
+
+        <!-- 右側畫作群組 -->
+        <div class="right-cluster">
+          <!-- 右上角嫌疑人畫像 -->
+          <img src="topleft.png" alt="嫌疑人畫像" class="top-right-portrait" />
+
+          <!-- 右下角解謎畫作 -->
+          <div class="custom-painting-right">
+            <img src="painting-rightleft.png" alt="神秘右下畫作">
+            <div class="wall-plaque"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- 展廳地面與隔離圍欄 -->
+    <div class="gallery-floor">
+      
+      <!-- 古典半身雕像與石柱 -->
+      <div class="statue-pedestal">
+        <div class="bust-sculpture"></div>
+        <div class="pedestal-column"></div>
+      </div>
+
+      <!-- 展品隔離圍欄 -->
+      <div class="stanchion-barrier">
+        <div class="post"></div>
+        <div class="rope"></div>
+        <div class="post"></div>
+        <div class="rope"></div>
+        <div class="post"></div>
+        <div class="rope"></div>
+        <div class="post"></div>
+      </div>
+
+      <!-- 歡迎標語牌 -->
+      <div class="welcome-banner">
+        <h1>THE MUSEUM OF WONDER</h1>
+        <p>布幕已揭開，歡迎步入畫作的世界</p>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- 信封彈窗系統 (已移除 active，確保預設隱藏，由 script.js 於布幕拉開後自動觸發) -->
+  <div id="letterModal" class="modal-overlay">
+    <div class="envelope-container">
+      
+      <!-- 你的手繪信封底圖 -->
+      <img src="envelope.png" alt="線索信封" class="envelope-bg">
+      
+      <!-- 頁面 1：前情提要 -->
+      <div id="page1" class="letter-content active-page">
+        <p class="letter-greeting">致 偵探：</p>
+        <p class="letter-body">
+          今晚午夜，當美術館的鐘聲敲響第十二下時，館藏的珠寶與失落的真相將同時浮現。這是一場無聲的挑戰，而你，是被選中的解密者。
+        </p>
+        <p class="letter-sign">—— 匿名委託人</p>
+      </div>
+
+      <!-- 頁面 2：遊戲規則 (初始隱藏) -->
+      <div id="page2" class="letter-content">
+        <p class="letter-greeting">【 遊戲規則 】</p>
+        <p class="letter-body">
+          1. 仔細觀察美術館牆上的四幅畫作與周遭環境。<br>
+          2. 尋找隱藏的線索與密碼。<br>
+          3. 點擊正確的展品來推進劇情並解開真相！
+        </p>
+        <p class="letter-sign">祝好運！</p>
+      </div>
+
+      <!-- 下一頁箭頭按鈕 -->
+      <button id="nextPageBtn" class="next-btn" title="下一頁">➔</button>
+
+      <!-- 關閉按鈕 -->
+      <button id="closeModalBtn" class="close-btn" title="開始探索">✕</button>
+    </div>
   </div>
 
   <script src="script.js"></script>
