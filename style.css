@@ -25,6 +25,7 @@ body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: #ffefc5;
@@ -57,8 +58,8 @@ body {
   position: relative;
   top: -150px;
   left: -80px;
-  width: 400px;       
-  flex-shrink: 0;     
+  width: 400px;
+  flex-shrink: 0;
   z-index: 2;
   transition: transform 0.35s ease;
 }
@@ -67,7 +68,7 @@ body {
   width: 100%;
   height: auto;
   display: block;
-  filter: 
+  filter:
     drop-shadow(3px 5px 4px rgba(55, 35, 15, 0.55))
     drop-shadow(14px 20px 22px rgba(65, 42, 18, 0.45));
 }
@@ -92,8 +93,8 @@ body {
   position: relative;
   top: 15px;
   left: -50px;
-  width: 350px;       
-  flex-shrink: 0;     
+  width: 350px;
+  flex-shrink: 0;
   z-index: 2;
   cursor: pointer;
   transition: transform 0.3s ease;
@@ -107,7 +108,7 @@ body {
   width: 100%;
   height: auto;
   display: block;
-  filter: 
+  filter:
     drop-shadow(3px 5px 4px rgba(55, 35, 15, 0.55))
     drop-shadow(14px 20px 22px rgba(65, 42, 18, 0.45));
 }
@@ -131,14 +132,14 @@ body {
   gap: 25px;
   align-items: center;
   top: -50px;
-  flex-shrink: 0;     
+  flex-shrink: 0;
 }
 
 .top-right-portrait {
-  width: 250px;       
+  width: 250px;
   height: auto;
   z-index: 10;
-  filter: 
+  filter:
     drop-shadow(3px 5px 4px rgba(55, 35, 15, 0.55))
     drop-shadow(14px 20px 22px rgba(65, 42, 18, 0.45));
   transition: transform 0.3s ease;
@@ -151,7 +152,7 @@ body {
 /* 4. 右下角新畫作尺寸 */
 .custom-painting-right {
   position: relative;
-  width: 300px;       
+  width: 300px;
   z-index: 2;
   transition: transform 0.35s ease;
 }
@@ -160,7 +161,7 @@ body {
   width: 100%;
   height: auto;
   display: block;
-  filter: 
+  filter:
     drop-shadow(3px 5px 4px rgba(55, 35, 15, 0.55))
     drop-shadow(14px 20px 22px rgba(65, 42, 18, 0.45));
 }
@@ -300,6 +301,7 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background-color: rgba(20, 16, 12, 0.82);
   backdrop-filter: blur(4px);
   display: flex;
@@ -346,7 +348,7 @@ body {
   line-height: 1.6;
   padding: 8px;
   overflow-y: auto;
-  transform: rotate(-5deg); 
+  transform: rotate(-5deg);
   transform-origin: top left;
   display: none !important;
 }
@@ -505,6 +507,7 @@ body {
   position: relative;
   font-family: "Georgia", "Noto Serif TC", serif;
   max-height: 96vh;
+  max-height: 96dvh;
   overflow-y: auto;
 }
 
@@ -584,8 +587,11 @@ body {
   border: 3px solid #3b3024;
   cursor: crosshair;
   user-select: none;
+  -webkit-user-select: none;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   line-height: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* 保持原比例，限制寬高，不會變形也不會超出螢幕 */
@@ -595,6 +601,7 @@ body {
   height: auto;
   max-width: 100%;
   max-height: calc(100vh - 230px);
+  max-height: calc(100dvh - 230px);
   -webkit-user-drag: none;
 }
 
@@ -692,4 +699,154 @@ body {
 @keyframes fadeOutMark {
   0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
   100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+}
+
+/* =========================================
+   📱 裝置適配
+   html[data-device] 由 script.js 依「輸入裝置 + 實體螢幕尺寸」設定，
+   值為 phone / tablet / desktop，電腦縮小視窗不會被誤判成手機
+   ========================================= */
+
+/* ---- 旋轉提示（預設隱藏） ---- */
+.rotate-hint {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: #ffefc5;
+  padding: 20px;
+}
+
+.rotate-title {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: #f4d03f;
+}
+
+.rotate-desc {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+/* 小手機圖示，會旋轉示範 */
+.rotate-phone {
+  width: 54px;
+  height: 90px;
+  border: 4px solid #ffefc5;
+  border-radius: 10px;
+  position: relative;
+  animation: rotatePhone 2.2s ease-in-out infinite;
+}
+
+.rotate-phone::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  width: 14px;
+  height: 4px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: #ffefc5;
+}
+
+@keyframes rotatePhone {
+  0%, 20% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+
+/* ---- 遊戲中隱藏左下角信封，避免擋住畫面（所有裝置） ---- */
+body:has(.spot-modal-overlay.active) .floating-letter-btn {
+  visibility: hidden !important;
+}
+
+/* ---- 手機 + 豎屏：隱藏遊戲，顯示旋轉提示 ---- */
+@media (orientation: portrait) {
+  html[data-device="phone"] .spot-modal-overlay.active .spot-game-container {
+    display: none;
+  }
+
+  html[data-device="phone"] .spot-modal-overlay.active .rotate-hint {
+    display: flex;
+  }
+}
+
+/* ---- 手機 + 橫屏：畫面盡量占滿 ---- */
+@media (orientation: landscape) {
+  html[data-device="phone"] .spot-modal-overlay {
+    padding: max(6px, env(safe-area-inset-top))
+             max(10px, env(safe-area-inset-right))
+             max(6px, env(safe-area-inset-bottom))
+             max(10px, env(safe-area-inset-left));
+  }
+
+  html[data-device="phone"] .spot-game-container {
+    width: 100%;
+    max-width: none;
+    padding: 6px 12px 8px;
+    border-width: 2px;
+    border-radius: 12px;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
+  html[data-device="phone"] .spot-header {
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+  }
+
+  html[data-device="phone"] .spot-level-title { font-size: 0.95rem; }
+  html[data-device="phone"] .hearts-row { font-size: 1rem; letter-spacing: 2px; }
+  html[data-device="phone"] .dots-row { gap: 6px; }
+  html[data-device="phone"] .dots-row .dot { width: 9px; height: 9px; }
+  html[data-device="phone"] .spot-status-center { gap: 3px; }
+
+  html[data-device="phone"] .spot-close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  html[data-device="phone"] .spot-boards { gap: 10px; }
+
+  html[data-device="phone"] .image-wrapper {
+    border-width: 2px;
+    border-radius: 8px;
+  }
+
+  /* 標題列與邊距約占 90px，其餘高度全部給圖片 */
+  html[data-device="phone"] .image-wrapper img {
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
+  }
+
+  /* 過關 / 失敗視窗縮小 */
+  html[data-device="phone"] .game-result-banner {
+    padding: 14px 22px;
+    gap: 8px;
+    max-width: 340px;
+  }
+
+  html[data-device="phone"] .game-result-banner h2 { font-size: 1.15rem; }
+  html[data-device="phone"] .game-result-banner p { font-size: 0.85rem; }
+
+  html[data-device="phone"] .game-result-banner .action-btn {
+    padding: 6px 16px;
+    font-size: 0.85rem;
+  }
+}
+
+/* ---- 平板 + 豎屏：兩張圖上下排，不強迫橫屏 ---- */
+@media (orientation: portrait) {
+  html[data-device="tablet"] .spot-boards {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  html[data-device="tablet"] .image-wrapper img {
+    max-height: calc((100vh - 220px) / 2);
+    max-height: calc((100dvh - 220px) / 2);
+  }
 }

@@ -1,5 +1,34 @@
-const canvas = document.getElementById('curtainCanvas');
-const ctx = canvas.getContext('2d');
+// ==========================================
+// 📱 裝置判斷：只有「觸控裝置 + 小螢幕」才算手機
+// ==========================================
+function detectDevice() {
+  const isTouch =
+    window.matchMedia("(pointer: coarse)").matches &&
+    window.matchMedia("(hover: none)").matches;
+
+  // iPadOS 13+ 會偽裝成 Mac，用觸控點數輔助判斷
+  const iPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+
+  // screen.width/height 是實體螢幕尺寸，電腦縮小視窗不會改變
+  const shortSide = Math.min(screen.width, screen.height);
+
+  if (!isTouch && !iPadOS) return "desktop";
+  if (iPadOS || shortSide >= 500) return "tablet";
+  return "phone";
+}
+
+function applyDeviceClass() {
+  document.documentElement.dataset.device = detectDevice();
+}
+applyDeviceClass();
+window.addEventListener("resize", applyDeviceClass);
+window.addEventListener("orientationchange", applyDeviceClass);
+
+// ==========================================
+// 🎭 紅色布幕動畫
+// ==========================================
+const canvas = document.getElementById("curtainCanvas");
+const ctx = canvas.getContext("2d");
 
 let width, height;
 
@@ -7,14 +36,14 @@ function resize() {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resize);
+window.addEventListener("resize", resize);
 resize();
 
 // 動畫參數設定
-const foldsCount = 16;      
-const edgeRemain = 0.025;   
-const duration = 4500;      
-const startDelay = 600;     
+const foldsCount = 16;
+const edgeRemain = 0.025;
+const duration = 4500;
+const startDelay = 600;
 
 let startTime = null;
 
@@ -25,7 +54,7 @@ function easeInOutCubic(t) {
 function getPoint(side, u, v, baseProgress, time) {
   const halfW = width / 2;
   const delayFactor = v * 0.28;
-  let localProgress = (baseProgress * 1.28) - delayFactor;
+  let localProgress = baseProgress * 1.28 - delayFactor;
   localProgress = Math.max(0, Math.min(1, localProgress));
   const eased = easeInOutCubic(localProgress);
 
@@ -71,7 +100,7 @@ function drawCurtainSide(side, baseProgress, time) {
   createCurtainPath(side, rows, baseProgress, time);
   ctx.clip();
 
-  ctx.fillStyle = '#3b0006';
+  ctx.fillStyle = "#3b0006";
   ctx.fill();
 
   for (let i = 0; i < cols; i++) {
@@ -111,11 +140,11 @@ function drawCurtainSide(side, baseProgress, time) {
   }
 
   const verticalSpotlight = ctx.createLinearGradient(0, 0, 0, height);
-  verticalSpotlight.addColorStop(0.0, 'rgba(15, 0, 2, 0.55)');
-  verticalSpotlight.addColorStop(0.22, 'rgba(15, 0, 2, 0.12)');
-  verticalSpotlight.addColorStop(0.48, 'rgba(255, 60, 60, 0.08)');
-  verticalSpotlight.addColorStop(0.78, 'rgba(15, 0, 2, 0.18)');
-  verticalSpotlight.addColorStop(1.0, 'rgba(10, 0, 2, 0.65)');
+  verticalSpotlight.addColorStop(0.0, "rgba(15, 0, 2, 0.55)");
+  verticalSpotlight.addColorStop(0.22, "rgba(15, 0, 2, 0.12)");
+  verticalSpotlight.addColorStop(0.48, "rgba(255, 60, 60, 0.08)");
+  verticalSpotlight.addColorStop(0.78, "rgba(15, 0, 2, 0.18)");
+  verticalSpotlight.addColorStop(1.0, "rgba(10, 0, 2, 0.65)");
 
   ctx.fillStyle = verticalSpotlight;
   ctx.fillRect(0, 0, width, height);
@@ -163,7 +192,7 @@ function animate(timestamp) {
   requestAnimationFrame(animate);
 }
 
-window.addEventListener('load', () => {
+window.addEventListener("load", () => {
   requestAnimationFrame(animate);
 });
 
@@ -237,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   const spotGameModal = document.getElementById("spotGameModal");
   const closeGameBtn = document.getElementById("closeGameBtn");
+  const rotateLeaveBtn = document.getElementById("rotateLeaveBtn");
   const levelTitleEl = document.querySelector(".spot-level-title");
   const boardLeft = document.getElementById("boardLeft");
   const boardRight = document.getElementById("boardRight");
@@ -266,9 +296,9 @@ document.addEventListener("DOMContentLoaded", () => {
       imgA: "horse.png",
       imgB: "horsediff.png",
       differences: [
-        { id: 1, x: 23.0, y: 17.5, radius: 7.5, found: false }, // 1. 左上彩虹馬的眼睛顏色
+        { id: 1, x: 23.0, y: 17.5, radius: 7.5, found: false }, // 左上彩虹馬的眼睛顏色
         { id: 2, x: 42.5, y: 53.5, radius: 7.5, found: false },
-        { id: 3, x: 92.5, y: 86.0, radius: 7.5, found: false }  // 3. 右下彩色斑馬的鼻頭顏色
+        { id: 3, x: 92.5, y: 86.0, radius: 7.5, found: false }  // 右下彩色斑馬的鼻頭顏色
       ]
     },
     {
@@ -276,9 +306,9 @@ document.addEventListener("DOMContentLoaded", () => {
       imgA: "painting.jpg",
       imgB: "paintingdiff.png",
       differences: [
-        { id: 1, x: 9.0,  y: 19.5, radius: 7.0, found: false }, // 1. 左上角河面帆船
-        { id: 2, x: 80.0, y: 6.0,  radius: 7.0, found: false }, // 2. 右上樹叢間的粉紅光點
-        { id: 3, x: 28.0, y: 80.9, radius: 6.0, found: false } // 
+        { id: 1, x: 9.0,  y: 19.5, radius: 7.0, found: false }, // 左上角河面帆船
+        { id: 2, x: 80.0, y: 6.0,  radius: 7.0, found: false }, // 右上樹叢間的粉紅光點
+        { id: 3, x: 28.0, y: 80.9, radius: 6.0, found: false }  // 左下藍帽人物旁的綠色塗抹
       ]
     }
   ];
@@ -287,8 +317,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let lives = 3;
   let foundCount = 0;
   let isGameOver = false;
+  let clearTimer = null; // 過關延遲計時器，換關或關閉時要清掉
 
   function loadLevel(index) {
+    clearTimeout(clearTimer);
+
     currentLevelIndex = index;
     const levelData = levels[currentLevelIndex];
 
@@ -300,11 +333,11 @@ document.addEventListener("DOMContentLoaded", () => {
     imgLeft.src = levelData.imgA;
     imgRight.src = levelData.imgB;
 
-    levelData.differences.forEach(d => d.found = false);
-    document.querySelectorAll(".found-circle, .wrong-mark").forEach(el => el.remove());
+    levelData.differences.forEach((d) => (d.found = false));
+    document.querySelectorAll(".found-circle, .wrong-mark").forEach((el) => el.remove());
 
     updateHeartsUI();
-    progressDots.forEach(dot => dot.classList.remove("found"));
+    progressDots.forEach((dot) => dot.classList.remove("found"));
     gameResultBanner.style.display = "none";
   }
 
@@ -316,6 +349,19 @@ document.addEventListener("DOMContentLoaded", () => {
     heartsContainer.innerHTML = heartsHTML;
   }
 
+  // 📱 離開遊戲：關閉視窗並退出全螢幕
+  function closeGame() {
+    clearTimeout(clearTimer);
+    spotGameModal.classList.remove("active");
+
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      screen.orientation?.unlock?.();
+    } catch (_) {}
+  }
+
   // 點擊「開始遊戲 (Start)」按鈕：從第一關開始
   if (startBtn) {
     startBtn.addEventListener("click", (e) => {
@@ -324,6 +370,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (floatingLetterBtn) {
         floatingLetterBtn.style.setProperty("display", "block", "important");
       }
+
+      // 只有手機才嘗試全螢幕 + 鎖定橫屏（iPhone 不支援，由旋轉提示接手）
+      if (document.documentElement.dataset.device === "phone") {
+        try {
+          document.documentElement
+            .requestFullscreen?.()
+            .then(() => screen.orientation?.lock?.("landscape"))
+            .catch(() => {});
+        } catch (_) {}
+      }
+
       loadLevel(0);
       spotGameModal.classList.add("active");
     });
@@ -331,13 +388,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 關閉遊戲視窗
   if (closeGameBtn) {
-    closeGameBtn.addEventListener("click", () => {
-      spotGameModal.classList.remove("active");
-    });
+    closeGameBtn.addEventListener("click", closeGame);
+  }
+
+  // 旋轉提示裡的「暫時離開」按鈕
+  if (rotateLeaveBtn) {
+    rotateLeaveBtn.addEventListener("click", closeGame);
   }
 
   function drawBothCircles(xPercent, yPercent) {
-    [boardLeft, boardRight].forEach(board => {
+    [boardLeft, boardRight].forEach((board) => {
       const circle = document.createElement("div");
       circle.className = "found-circle";
       circle.style.left = `${xPercent}%`;
@@ -360,6 +420,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isGameOver) return;
 
     const currentDiffs = levels[currentLevelIndex].differences;
+
+    // 以圖片本身為座標基準，扣掉外框的邊線
     const rect = board.querySelector("img").getBoundingClientRect();
     const clickX = ((e.clientX - rect.left) / rect.width) * 100;
     const clickY = ((e.clientY - rect.top) / rect.height) * 100;
@@ -382,29 +444,28 @@ document.addEventListener("DOMContentLoaded", () => {
       foundCount++;
 
       if (foundCount === currentDiffs.length) {
-        isGameOver = true;
-        const levelAtClear = currentLevelIndex; // 記住當下關卡，避免等待期間被切換
+        isGameOver = true; // 立刻鎖住，等待期間不能再點擊
+        const levelAtClear = currentLevelIndex; // 記住當下關卡
 
-         setTimeout(() => {
-           // 如果玩家在這 1 秒內已經關閉或重開遊戲，就不要再彈出訊息
-        if (!spotGameModal.classList.contains("active") || currentLevelIndex !== levelAtClear) return;
+        // 找到最後一個不同處後，等 1 秒再顯示過關訊息
+        clearTimer = setTimeout(() => {
+          // 如果玩家在這 1 秒內已經關閉或重開遊戲，就不要再彈出訊息
+          if (!spotGameModal.classList.contains("active") || currentLevelIndex !== levelAtClear) return;
 
-        if (currentLevelIndex < levels.length - 1) {
-          resultTitle.textContent = "✨ 第一關線索解開！";
-          resultDesc.textContent = "畫作背後的秘密正逐步浮現，準備好進入下一關了嗎？";
-          resultActionBtn.textContent = "Continue ➔";
-          resultActionBtn.onclick = () => {
-            loadLevel(currentLevelIndex + 1);
-          };
-        } else {
-          resultTitle.textContent = "🎉 所有線索全數解開！";
-          resultDesc.textContent = "你敏銳的觀察力揭開了美術館中的所有隱藏印記。";
-          resultActionBtn.textContent = "繼續探索美術館";
-          resultActionBtn.onclick = () => spotGameModal.classList.remove("active");
-        }
+          if (levelAtClear < levels.length - 1) {
+            resultTitle.textContent = `✨ 第${levelAtClear + 1}關線索解開！`;
+            resultDesc.textContent = "畫作背後的秘密正逐步浮現，準備好進入下一關了嗎？";
+            resultActionBtn.textContent = `進入第${levelAtClear + 2}關 ➔`;
+            resultActionBtn.onclick = () => loadLevel(levelAtClear + 1);
+          } else {
+            resultTitle.textContent = "🎉 所有線索全數解開！";
+            resultDesc.textContent = "你敏銳的觀察力揭開了美術館中的所有隱藏印記。";
+            resultActionBtn.textContent = "繼續探索美術館";
+            resultActionBtn.onclick = closeGame;
+          }
 
-        gameResultBanner.style.display = "flex";
-  }, 1000);
+          gameResultBanner.style.display = "flex";
+        }, 1000);
       }
     } else {
       lives--;

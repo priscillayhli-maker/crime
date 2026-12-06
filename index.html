@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>藝術博物館展覽</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -125,8 +125,17 @@
     <img src="envelope.png" alt="信封" class="floating-envelope-icon">
   </button>
 
-  <!-- 🎯 找不同遊戲系統彈窗（修正重複包覆與結尾標籤） -->
+  <!-- 🎯 找不同遊戲系統彈窗 -->
   <div id="spotGameModal" class="spot-modal-overlay">
+
+    <!-- 📱 手機豎屏時顯示的旋轉提示（電腦與平板不會出現） -->
+    <div class="rotate-hint">
+      <div class="rotate-phone"></div>
+      <p class="rotate-title">請將手機橫過來</p>
+      <p class="rotate-desc">畫作細節很多，橫向才看得清楚喔</p>
+      <button type="button" id="rotateLeaveBtn" class="action-btn">暫時離開</button>
+    </div>
+
     <div class="spot-game-container">
       
       <!-- 頂部狀態列 -->
@@ -145,13 +154,13 @@
         <button type="button" id="closeGameBtn" class="spot-close-btn" title="暫時離開">✕</button>
       </div>
 
-      <!-- 雙圖並排比對區 (fox.png 與 foxdiff.png) -->
+      <!-- 雙圖並排比對區（圖片會在 loadLevel 時依關卡替換） -->
       <div class="spot-boards">
         <div class="image-wrapper" id="boardLeft">
-          <img src="fox.jpg" alt="狐狸畫作 A" draggable="false">
+          <img src="fox.jpg" alt="畫作 A" draggable="false">
         </div>
         <div class="image-wrapper" id="boardRight">
-          <img src="foxdiff.png" alt="狐狸畫作 B" draggable="false">
+          <img src="foxdiff.png" alt="畫作 B" draggable="false">
         </div>
       </div>
 
