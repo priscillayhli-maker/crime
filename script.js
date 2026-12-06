@@ -350,6 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let foundCount = 0;
   let isGameOver = false;
   let clearTimer = null; // 過關延遲計時器，換關或關閉時要清掉
+  let startedPortrait = false; // 按下「開始遊戲」時手機是不是直的，結束時才知道要不要轉回直的
 
   function loadLevel(index) {
     clearTimeout(clearTimer);
@@ -381,17 +382,38 @@ document.addEventListener("DOMContentLoaded", () => {
     heartsContainer.innerHTML = heartsHTML;
   }
 
-  // 📱 離開遊戲：關閉視窗並退出全螢幕
+  // 📱 結束遊戲後：退出全螢幕，並讓手機轉回直的（只對「開始時是直的」的手機）
+  function restoreOrientation() {
+    try {
+      const finish = () => {
+        try {
+          if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+          screen.orientation?.unlock?.();
+        } catch (_) {}
+      };
+
+      if (
+        document.documentElement.dataset.device === "phone" &&
+        startedPortrait &&
+        document.fullscreenElement &&
+        screen.orientation?.lock
+      ) {
+        // 先鎖回直式，等畫面轉好再退出全螢幕（鎖定會在退出全螢幕時自動解除）
+        screen.orientation
+          .lock("portrait")
+          .catch(() => {})
+          .finally(() => setTimeout(finish, 350));
+      } else {
+        finish();
+      }
+    } catch (_) {}
+  }
+
+  // 離開遊戲：關閉視窗，畫面回到直式
   function closeGame() {
     clearTimeout(clearTimer);
     spotGameModal.classList.remove("active");
-
-    try {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-      screen.orientation?.unlock?.();
-    } catch (_) {}
+    restoreOrientation();
   }
 
   // 點擊「開始遊戲 (Start)」按鈕：從第一關開始
@@ -403,8 +425,10 @@ document.addEventListener("DOMContentLoaded", () => {
         floatingLetterBtn.style.setProperty("display", "block", "important");
       }
 
-      // 只有手機才嘗試全螢幕 + 鎖定橫屏（iPhone 不支援，由旋轉提示接手）
+      // 只有手機才嘗試全螢幕 + 鎖定橫屏（iPhone 不支援，改由 CSS 把遊戲視窗轉成橫版）
+      // 一開始首頁與信封都是直的，直到按下「開始遊戲」才變橫
       if (document.documentElement.dataset.device === "phone") {
+        startedPortrait = window.matchMedia("(orientation: portrait)").matches;
         try {
           document.documentElement
             .requestFullscreen?.()
