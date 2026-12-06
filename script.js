@@ -24,19 +24,12 @@ applyDeviceClass();
 window.addEventListener("resize", applyDeviceClass);
 window.addEventListener("orientationchange", applyDeviceClass);
 
-// 手機拿豎的時候，CSS 會把整個頁面轉 90° 變成橫版畫面（不需要玩家做任何事）
-function isRotated() {
+// 手機拿豎的時候，CSS 只會把「找不同遊戲視窗」轉 90° 變成橫版（首頁與信封不受影響）
+function isGameRotated() {
   return (
     document.documentElement.dataset.device === "phone" &&
     window.matchMedia("(orientation: portrait)").matches
   );
-}
-
-// 「舞台」大小：轉了 90° 之後寬高對調
-function stageSize() {
-  return isRotated()
-    ? { w: window.innerHeight, h: window.innerWidth }
-    : { w: window.innerWidth, h: window.innerHeight };
 }
 
 // ==========================================
@@ -48,12 +41,10 @@ const ctx = canvas.getContext("2d");
 let width, height;
 
 function resize() {
-  const stage = stageSize();
-  width = canvas.width = stage.w;
-  height = canvas.height = stage.h;
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
 }
 window.addEventListener("resize", resize);
-window.addEventListener("orientationchange", () => setTimeout(resize, 200));
 resize();
 
 // 動畫參數設定
@@ -460,8 +451,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // 以圖片本身為座標基準，扣掉外框的邊線
     const rect = board.querySelector("img").getBoundingClientRect();
     let clickX, clickY;
-    if (isRotated()) {
-      // 整個頁面順時針轉了 90°：圖片的 x 軸朝下、y 軸朝左
+    if (isGameRotated()) {
+      // 遊戲視窗順時針轉了 90°：圖片的 x 軸朝下、y 軸朝左
       clickX = ((e.clientY - rect.top) / rect.height) * 100;
       clickY = ((rect.right - e.clientX) / rect.width) * 100;
     } else {

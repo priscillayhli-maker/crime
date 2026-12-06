@@ -751,45 +751,34 @@ body:has(.spot-modal-overlay.active) .floating-letter-btn {
 }
 
 /* ---------------------------------------------------------
-   手機豎屏：不跳提示，直接把整個頁面轉 90° 變成橫版畫面。
-   玩家自然會把手機橫過來，轉過來之後就是正的。
-   （真正橫屏時這段不會套用，畫面保持原樣。）
+   手機豎屏：只有「玩找不同遊戲」的時候，才把遊戲畫面轉 90° 變成橫版。
+   博物館首頁與信封維持直式，不會被擋住。
+   玩家把手機橫過來之後，畫面就是正的；真正橫屏時這段不會套用。
    --------------------------------------------------------- */
 @media (orientation: portrait) {
-  html[data-device="phone"],
-  html[data-device="phone"] body {
-    overflow: hidden;
-    height: 100%;
-  }
-
-  html[data-device="phone"] {
+  html[data-device="phone"] .spot-modal-overlay {
+    /* 只有遊戲視窗的「舞台」寬高對調，其他畫面不受影響 */
     --sw: 100vh;
     --sh: 100vw;
-  }
-
-  @supports (height: 100dvh) {
-    html[data-device="phone"] {
-      --sw: 100dvh;
-      --sh: 100vw;
-    }
-  }
-
-  html[data-device="phone"] body {
-    position: fixed;
+    inset: auto;
     top: 0;
     left: 100vw;
     width: var(--sw);
     height: var(--sh);
     transform: rotate(90deg);
     transform-origin: 0 0;
-  }
-
-  /* 轉了 90° 之後：舞台左邊 = 螢幕上緣（瀏海），舞台右邊 = 螢幕下緣（Home 條） */
-  html[data-device="phone"] .spot-modal-overlay {
+    /* 轉了 90° 之後：舞台左邊 = 螢幕上緣（瀏海），舞台右邊 = 螢幕下緣（Home 條） */
     padding: 6px
              max(10px, env(safe-area-inset-bottom))
              6px
              max(10px, env(safe-area-inset-top));
+  }
+
+  @supports (height: 100dvh) {
+    html[data-device="phone"] .spot-modal-overlay {
+      --sw: 100dvh;
+      --sh: 100vw;
+    }
   }
 }
 
@@ -858,7 +847,7 @@ html[data-device="phone"] .floating-letter-btn {
   left: 14px !important;
 }
 
-/* 找不同遊戲：畫面盡量占滿 */
+/* 找不同遊戲：畫面盡量占滿（直式手機轉成橫版時，上面的 padding 會覆蓋這裡） */
 html[data-device="phone"] .spot-modal-overlay {
   padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
 }
