@@ -4,6 +4,20 @@
   padding: 0;
 }
 
+/* 「舞台」尺寸：一般情況 = 視窗大小；手機豎屏時頁面會轉成橫版，寬高對調 */
+:root {
+  --sw: 100vw;
+  --sh: 100vh;
+  --envelope-ratio: 1.5;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --sw: 100vw;
+    --sh: 100dvh;
+  }
+}
+
 body {
   font-family: "Georgia", "Noto Serif TC", serif;
   overflow: hidden;
@@ -12,10 +26,9 @@ body {
 
 #curtainCanvas {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 9999;
   pointer-events: none;
 }
@@ -23,9 +36,8 @@ body {
 /* 博物館整體空間 */
 .museum-hall {
   position: relative;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  width: var(--sw);
+  height: var(--sh);
   display: flex;
   flex-direction: column;
   background-color: #ffefc5;
@@ -184,7 +196,7 @@ body {
 /* 展廳地面 */
 .gallery-floor {
   position: relative;
-  height: 22vh;
+  height: calc(var(--sh) * 0.22);
   background: linear-gradient(180deg, #d8ccb8 0%, #bfb199 100%);
   border-top: 4px solid #9e8f76;
   display: flex;
@@ -297,11 +309,8 @@ body {
    ========================================= */
 .modal-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
+  inset: 0;
+  padding-bottom: 64px; /* 替底部的按鈕留位置 */
   background-color: rgba(20, 16, 12, 0.82);
   backdrop-filter: blur(4px);
   display: flex;
@@ -318,15 +327,12 @@ body {
   pointer-events: auto;
 }
 
-/* 信封圖片的「寬 ÷ 高」，依 envelope.png 實際比例調整，用來在矮螢幕上限制信封大小 */
-:root {
-  --envelope-ratio: 1.5;
-}
-
+/* --envelope-ratio（信封寬 ÷ 高）會由 script.js 讀取 envelope.png 後自動填入 */
 .envelope-container {
   position: relative;
-  width: 520px;
-  max-width: 90vw;
+  /* 寬度同時受「螢幕寬」與「螢幕高」限制，矮螢幕上信封會自動縮小，不會被切到 */
+  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 150px) * var(--envelope-ratio)));
+  container-type: inline-size; /* 讓信紙文字能跟著信封大小縮放（cqw） */
   transform: scale(0.92) translateY(15px);
   transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
   filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.65));
@@ -365,11 +371,13 @@ body {
 .letter-greeting {
   font-weight: bold;
   font-size: 1.05rem;
+  font-size: 3.4cqw;
   margin-bottom: 8px;
 }
 
 .letter-body {
   font-size: 0.95rem;
+  font-size: 3cqw;
   margin-bottom: 12px;
 }
 
@@ -377,6 +385,7 @@ body {
   text-align: right;
   font-style: italic;
   font-size: 0.95rem;
+  font-size: 3cqw;
 }
 
 .next-btn {
@@ -496,6 +505,7 @@ body {
   font-family: "Georgia", "Noto Serif TC", serif;
   font-size: 0.95rem;
   font-weight: bold;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
   transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
@@ -532,12 +542,11 @@ body {
   border-radius: 16px;
   padding: 20px 25px 25px;
   max-width: 920px;
-  width: 95vw;
+  width: calc(var(--sw) * 0.95);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
   position: relative;
   font-family: "Georgia", "Noto Serif TC", serif;
-  max-height: 96vh;
-  max-height: 96dvh;
+  max-height: calc(var(--sh) * 0.96);
   overflow-y: auto;
 }
 
@@ -630,8 +639,7 @@ body {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(100vh - 230px);
-  max-height: calc(100dvh - 230px);
+  max-height: calc(var(--sh) - 230px);
   -webkit-user-drag: none;
 }
 
@@ -733,141 +741,184 @@ body {
 
 /* =========================================
    📱 裝置適配
-   html[data-device] 由 script.js 依「輸入裝置 + 實體螢幕尺寸」設定，
-   值為 phone / tablet / desktop，電腦縮小視窗不會被誤判成手機
+   html[data-device] 由 script.js 依「輸入裝置 + 實體螢幕尺寸」設定：phone / tablet / desktop
+   電腦縮小視窗不會被誤判成手機。
    ========================================= */
 
-/* ---- 旋轉提示（預設隱藏） ---- */
-.rotate-hint {
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
-  color: #ffefc5;
-  padding: 20px;
-}
-
-.rotate-title {
-  font-size: 1.4rem;
-  font-weight: bold;
-  color: #f4d03f;
-}
-
-.rotate-desc {
-  font-size: 0.95rem;
-  opacity: 0.9;
-}
-
-/* 小手機圖示，會旋轉示範 */
-.rotate-phone {
-  width: 54px;
-  height: 90px;
-  border: 4px solid #ffefc5;
-  border-radius: 10px;
-  position: relative;
-  animation: rotatePhone 2.2s ease-in-out infinite;
-}
-
-.rotate-phone::after {
-  content: "";
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  width: 14px;
-  height: 4px;
-  margin-left: -7px;
-  border-radius: 2px;
-  background: #ffefc5;
-}
-
-@keyframes rotatePhone {
-  0%, 20% { transform: rotate(0deg); }
-  60%, 100% { transform: rotate(-90deg); }
-}
-
-/* ---- 遊戲中隱藏左下角信封，避免擋住畫面（所有裝置） ---- */
+/* 遊戲中隱藏左下角信封，避免擋住畫面（所有裝置） */
 body:has(.spot-modal-overlay.active) .floating-letter-btn {
   visibility: hidden !important;
 }
 
-/* ---- 手機 + 豎屏：隱藏遊戲，顯示旋轉提示 ---- */
+/* ---------------------------------------------------------
+   手機豎屏：不跳提示，直接把整個頁面轉 90° 變成橫版畫面。
+   玩家自然會把手機橫過來，轉過來之後就是正的。
+   （真正橫屏時這段不會套用，畫面保持原樣。）
+   --------------------------------------------------------- */
 @media (orientation: portrait) {
-  html[data-device="phone"] .spot-modal-overlay.active .spot-game-container {
-    display: none;
+  html[data-device="phone"],
+  html[data-device="phone"] body {
+    overflow: hidden;
+    height: 100%;
   }
 
-  html[data-device="phone"] .spot-modal-overlay.active .rotate-hint {
-    display: flex;
+  html[data-device="phone"] {
+    --sw: 100vh;
+    --sh: 100vw;
   }
-}
 
-/* ---- 手機 + 橫屏：畫面盡量占滿 ---- */
-@media (orientation: landscape) {
+  @supports (height: 100dvh) {
+    html[data-device="phone"] {
+      --sw: 100dvh;
+      --sh: 100vw;
+    }
+  }
+
+  html[data-device="phone"] body {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    width: var(--sw);
+    height: var(--sh);
+    transform: rotate(90deg);
+    transform-origin: 0 0;
+  }
+
+  /* 轉了 90° 之後：舞台左邊 = 螢幕上緣（瀏海），舞台右邊 = 螢幕下緣（Home 條） */
   html[data-device="phone"] .spot-modal-overlay {
-    padding: max(6px, env(safe-area-inset-top))
-             max(10px, env(safe-area-inset-right))
-             max(6px, env(safe-area-inset-bottom))
-             max(10px, env(safe-area-inset-left));
-  }
-
-  html[data-device="phone"] .spot-game-container {
-    width: 100%;
-    max-width: none;
-    padding: 6px 12px 8px;
-    border-width: 2px;
-    border-radius: 12px;
-    max-height: 100vh;
-    max-height: 100dvh;
-  }
-
-  html[data-device="phone"] .spot-header {
-    margin-bottom: 6px;
-    padding-bottom: 4px;
-  }
-
-  html[data-device="phone"] .spot-level-title { font-size: 0.95rem; }
-  html[data-device="phone"] .hearts-row { font-size: 1rem; letter-spacing: 2px; }
-  html[data-device="phone"] .dots-row { gap: 6px; }
-  html[data-device="phone"] .dots-row .dot { width: 9px; height: 9px; }
-  html[data-device="phone"] .spot-status-center { gap: 3px; }
-
-  html[data-device="phone"] .spot-close-btn {
-    width: 28px;
-    height: 28px;
-    font-size: 0.85rem;
-  }
-
-  html[data-device="phone"] .spot-boards { gap: 10px; }
-
-  html[data-device="phone"] .image-wrapper {
-    border-width: 2px;
-    border-radius: 8px;
-  }
-
-  /* 標題列與邊距約占 90px，其餘高度全部給圖片 */
-  html[data-device="phone"] .image-wrapper img {
-    max-height: calc(100vh - 96px);
-    max-height: calc(100dvh - 96px);
-  }
-
-  /* 過關 / 失敗視窗縮小 */
-  html[data-device="phone"] .game-result-banner {
-    padding: 14px 22px;
-    gap: 8px;
-    max-width: 340px;
-  }
-
-  html[data-device="phone"] .game-result-banner h2 { font-size: 1.15rem; }
-  html[data-device="phone"] .game-result-banner p { font-size: 0.85rem; }
-
-  html[data-device="phone"] .game-result-banner .action-btn {
-    padding: 6px 16px;
-    font-size: 0.85rem;
+    padding: 6px
+             max(10px, env(safe-area-inset-bottom))
+             6px
+             max(10px, env(safe-area-inset-top));
   }
 }
 
-/* ---- 平板 + 豎屏：兩張圖上下排，不強迫橫屏 ---- */
+/* ---------------------------------------------------------
+   手機（豎屏轉出來的橫版、或真正橫屏）共用的緊湊排版
+   --------------------------------------------------------- */
+
+/* 信封：字縮小、按鈕縮小，開始 / 取消固定在畫面底部 */
+html[data-device="phone"] .modal-overlay {
+  padding-bottom: 58px;
+}
+
+html[data-device="phone"] .envelope-container {
+  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 90px) * var(--envelope-ratio)));
+}
+
+html[data-device="phone"] .letter-content {
+  line-height: 1.45;
+  padding: 4px 6px;
+}
+
+html[data-device="phone"] .letter-greeting {
+  font-size: 0.8rem;
+  font-size: 3.1cqw;
+  margin-bottom: 3px;
+}
+
+html[data-device="phone"] .letter-body {
+  font-size: 0.7rem;
+  font-size: 2.7cqw;
+  margin-bottom: 4px;
+}
+
+html[data-device="phone"] .letter-sign {
+  font-size: 0.7rem;
+  font-size: 2.7cqw;
+}
+
+html[data-device="phone"] .next-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 0.9rem;
+  bottom: 12%;
+  right: 9%;
+}
+
+html[data-device="phone"] .close-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+html[data-device="phone"] .rule-actions {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  gap: 12px;
+}
+
+html[data-device="phone"] .rule-actions .action-btn {
+  padding: 8px 20px;
+  font-size: 0.85rem;
+}
+
+html[data-device="phone"] .floating-letter-btn {
+  width: 52px !important;
+  bottom: 14px !important;
+  left: 14px !important;
+}
+
+/* 找不同遊戲：畫面盡量占滿 */
+html[data-device="phone"] .spot-modal-overlay {
+  padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+}
+
+html[data-device="phone"] .spot-game-container {
+  width: 100%;
+  max-width: none;
+  padding: 6px 12px 8px;
+  border-width: 2px;
+  border-radius: 12px;
+  max-height: var(--sh);
+}
+
+html[data-device="phone"] .spot-header {
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+}
+
+html[data-device="phone"] .spot-level-title { font-size: 0.95rem; }
+html[data-device="phone"] .hearts-row { font-size: 1rem; letter-spacing: 2px; }
+html[data-device="phone"] .dots-row { gap: 6px; }
+html[data-device="phone"] .dots-row .dot { width: 9px; height: 9px; }
+html[data-device="phone"] .spot-status-center { gap: 3px; }
+
+html[data-device="phone"] .spot-close-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 0.85rem;
+}
+
+html[data-device="phone"] .spot-boards { gap: 10px; }
+
+html[data-device="phone"] .image-wrapper {
+  border-width: 2px;
+  border-radius: 8px;
+}
+
+/* 標題列與邊距約占 96px，其餘高度全部給圖片 */
+html[data-device="phone"] .image-wrapper img {
+  max-height: calc(var(--sh) - 96px);
+}
+
+/* 過關 / 失敗視窗縮小 */
+html[data-device="phone"] .game-result-banner {
+  padding: 14px 22px;
+  gap: 8px;
+  max-width: 340px;
+}
+
+html[data-device="phone"] .game-result-banner h2 { font-size: 1.15rem; }
+html[data-device="phone"] .game-result-banner p { font-size: 0.85rem; }
+
+html[data-device="phone"] .game-result-banner .action-btn {
+  padding: 6px 16px;
+  font-size: 0.85rem;
+}
+
+/* ---------------------------------------------------------
+   平板豎屏：兩張圖上下排，不強迫橫屏
+   --------------------------------------------------------- */
 @media (orientation: portrait) {
   html[data-device="tablet"] .spot-boards {
     flex-direction: column;
@@ -876,7 +927,6 @@ body:has(.spot-modal-overlay.active) .floating-letter-btn {
   }
 
   html[data-device="tablet"] .image-wrapper img {
-    max-height: calc((100vh - 220px) / 2);
-    max-height: calc((100dvh - 220px) / 2);
+    max-height: calc((var(--sh) - 220px) / 2);
   }
 }

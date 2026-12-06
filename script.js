@@ -24,6 +24,21 @@ applyDeviceClass();
 window.addEventListener("resize", applyDeviceClass);
 window.addEventListener("orientationchange", applyDeviceClass);
 
+// 手機拿豎的時候，CSS 會把整個頁面轉 90° 變成橫版畫面（不需要玩家做任何事）
+function isRotated() {
+  return (
+    document.documentElement.dataset.device === "phone" &&
+    window.matchMedia("(orientation: portrait)").matches
+  );
+}
+
+// 「舞台」大小：轉了 90° 之後寬高對調
+function stageSize() {
+  return isRotated()
+    ? { w: window.innerHeight, h: window.innerWidth }
+    : { w: window.innerWidth, h: window.innerHeight };
+}
+
 // ==========================================
 // 🎭 紅色布幕動畫
 // ==========================================
@@ -33,10 +48,12 @@ const ctx = canvas.getContext("2d");
 let width, height;
 
 function resize() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
+  const stage = stageSize();
+  width = canvas.width = stage.w;
+  height = canvas.height = stage.h;
 }
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 200));
 resize();
 
 // 動畫參數設定
@@ -211,6 +228,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const startBtn = document.getElementById("startBtn");
   const ruleActions = document.getElementById("ruleActions");
 
+  // 讀取信封圖片的實際「寬 ÷ 高」，矮螢幕上才能算出正確的信封大小
+  const envelopeImg = document.querySelector(".envelope-bg");
+  function setEnvelopeRatio() {
+    if (envelopeImg && envelopeImg.naturalWidth && envelopeImg.naturalHeight) {
+      document.documentElement.style.setProperty(
+        "--envelope-ratio",
+        (envelopeImg.naturalWidth / envelopeImg.naturalHeight).toFixed(4)
+      );
+    }
+  }
+  if (envelopeImg) {
+    if (envelopeImg.complete) setEnvelopeRatio();
+    else envelopeImg.addEventListener("load", setEnvelopeRatio);
+  }
+
   let currentPage = 1;
 
   // 「開始遊戲 / 取消」固定在畫面底部：只有規則頁（第 2 頁）才顯示
@@ -276,7 +308,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   const spotGameModal = document.getElementById("spotGameModal");
   const closeGameBtn = document.getElementById("closeGameBtn");
-  const rotateLeaveBtn = document.getElementById("rotateLeaveBtn");
   const levelTitleEl = document.querySelector(".spot-level-title");
   const boardLeft = document.getElementById("boardLeft");
   const boardRight = document.getElementById("boardRight");
@@ -401,11 +432,6 @@ document.addEventListener("DOMContentLoaded", () => {
     closeGameBtn.addEventListener("click", closeGame);
   }
 
-  // 旋轉提示裡的「暫時離開」按鈕
-  if (rotateLeaveBtn) {
-    rotateLeaveBtn.addEventListener("click", closeGame);
-  }
-
   function drawBothCircles(xPercent, yPercent) {
     [boardLeft, boardRight].forEach((board) => {
       const circle = document.createElement("div");
@@ -433,8 +459,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 以圖片本身為座標基準，扣掉外框的邊線
     const rect = board.querySelector("img").getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * 100;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 100;
+    let clickX, clickY;
+    if (isRotated()) {
+      // 整個頁面順時針轉了 90°：圖片的 x 軸朝下、y 軸朝左
+      clickX = ((e.clientY - rect.top) / rect.height) * 100;
+      clickY = ((rect.right - e.clientX) / rect.width) * 100;
+    } else {
+      clickX = ((e.clientX - rect.left) / rect.width) * 100;
+      clickY = ((e.clientY - rect.top) / rect.height) * 100;
+    }
 
     let hitDiff = null;
     for (const diff of currentDiffs) {
