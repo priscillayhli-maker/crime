@@ -78,7 +78,7 @@
 
   </main>
 
-  <!-- 信封彈窗系統 (已移除 active，確保預設隱藏，由 script.js 於布幕拉開後自動觸發) -->
+  <!-- 信封彈窗系統 -->
   <div id="letterModal" class="modal-overlay">
     <div class="envelope-container">
       
@@ -103,13 +103,65 @@
           3. 點擊正確的展品來推進劇情並解開真相！
         </p>
         <p class="letter-sign">祝好運！</p>
+
+        <!-- 開始遊戲與取消按鈕 -->
+        <div class="rule-buttons">
+          <button type="button" id="startBtn" class="action-btn start-btn">開始遊戲</button>
+          <button type="button" id="cancelBtn" class="action-btn cancel-btn">取消</button>
+        </div>
       </div>
 
       <!-- 下一頁箭頭按鈕 -->
-      <button id="nextPageBtn" class="next-btn" title="下一頁">➔</button>
+      <button type="button" id="nextPageBtn" class="next-btn" title="下一頁">➔</button>
 
-      <!-- 關閉按鈕 -->
-      <button id="closeModalBtn" class="close-btn" title="開始探索">✕</button>
+      <!-- 右上角關閉按鈕 -->
+      <button type="button" id="closeModalBtn" class="close-btn" title="開始探索">✕</button>
+
+    </div>
+  </div>
+
+  <!-- 左下角常駐信封按鈕 -->
+  <button type="button" id="floatingLetterBtn" class="floating-letter-btn" title="查看線索信封" style="display: none;">
+    <img src="envelope.png" alt="信封" class="floating-envelope-icon">
+  </button>
+
+  <!-- 🎯 找不同遊戲系統彈窗（修正重複包覆與結尾標籤） -->
+  <div id="spotGameModal" class="spot-modal-overlay">
+    <div class="spot-game-container">
+      
+      <!-- 頂部狀態列 -->
+      <div class="spot-header">
+        <div class="spot-level-title">線索比對：雪地狐狸</div>
+        <div class="spot-status-center">
+          <div id="heartsContainer" class="hearts-row">
+            <span>❤️</span><span>❤️</span><span>❤️</span>
+          </div>
+          <div id="progressDots" class="dots-row">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+        <button type="button" id="closeGameBtn" class="spot-close-btn" title="暫時離開">✕</button>
+      </div>
+
+      <!-- 雙圖並排比對區 (fox.png 與 foxdiff.png) -->
+      <div class="spot-boards">
+        <div class="image-wrapper" id="boardLeft">
+          <img src="fox.jpg" alt="狐狸畫作 A" draggable="false">
+        </div>
+        <div class="image-wrapper" id="boardRight">
+          <img src="foxdiff.png" alt="狐狸畫作 B" draggable="false">
+        </div>
+      </div>
+
+      <!-- 過關/失敗彈窗 -->
+      <div id="gameResultBanner" class="game-result-banner" style="display: none;">
+        <h2 id="resultTitle"></h2>
+        <p id="resultDesc"></p>
+        <button type="button" id="resultActionBtn" class="action-btn">繼續探索美術館</button>
+      </div>
+
     </div>
   </div>
 

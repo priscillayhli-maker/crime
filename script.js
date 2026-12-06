@@ -139,12 +139,10 @@ function animate(timestamp) {
   const fadeDuration = 250;
   const fadeStartTime = openCompleteTime + stayDuration;
 
-  // 當紅布幕完全播完並淡出消失的瞬間
   if (elapsed >= fadeStartTime + fadeDuration) {
     ctx.clearRect(0, 0, width, height);
     canvas.remove();
 
-    // 🎯 觸發信封彈窗：在這裡確保布幕 100% 消失後才彈出信封
     const letterModal = document.getElementById("letterModal");
     if (letterModal) {
       letterModal.classList.add("active");
@@ -170,7 +168,7 @@ window.addEventListener('load', () => {
 });
 
 // ==========================================
-// 多頁式信封彈窗互動邏輯 (Next 頁面切換與關閉)
+// 🎯 統一集中管理所有彈窗與多關卡遊戲邏輯
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   const letterModal = document.getElementById("letterModal");
@@ -179,23 +177,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const page1 = document.getElementById("page1");
   const page2 = document.getElementById("page2");
 
+  const floatingLetterBtn = document.getElementById("floatingLetterBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const startBtn = document.getElementById("startBtn");
+
   let currentPage = 1;
 
   // 1. 點擊 Next 箭頭切換頁面
   if (nextPageBtn) {
-    nextPageBtn.addEventListener("click", () => {
+    nextPageBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       if (currentPage === 1) {
         page1.classList.remove("active-page");
         page2.classList.add("active-page");
         currentPage = 2;
-        nextPageBtn.style.display = "none"; // 到最後一頁後隱藏箭頭
+        nextPageBtn.style.display = "none";
       }
     });
   }
 
-  // 2. 點擊關閉按鈕關閉信封
+  // 2. 點擊右上角關閉按鈕
   if (closeModalBtn) {
-    closeModalBtn.addEventListener("click", () => {
+    closeModalBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       letterModal.classList.remove("active");
     });
   }
@@ -207,5 +211,219 @@ document.addEventListener("DOMContentLoaded", () => {
         letterModal.classList.remove("active");
       }
     });
+  }
+
+  // 4. 點擊「取消」按鈕
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      letterModal.classList.remove("active");
+      if (floatingLetterBtn) {
+        floatingLetterBtn.style.setProperty("display", "block", "important");
+      }
+    });
+  }
+
+  // 5. 點擊左下角小信封按鈕
+  if (floatingLetterBtn) {
+    floatingLetterBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      letterModal.classList.add("active");
+    });
+  }
+
+  // ==========================================
+  // 🎯 多關卡找不同小遊戲邏輯
+  // ==========================================
+  const spotGameModal = document.getElementById("spotGameModal");
+  const closeGameBtn = document.getElementById("closeGameBtn");
+  const levelTitleEl = document.querySelector(".spot-level-title");
+  const boardLeft = document.getElementById("boardLeft");
+  const boardRight = document.getElementById("boardRight");
+  const imgLeft = boardLeft.querySelector("img");
+  const imgRight = boardRight.querySelector("img");
+  const heartsContainer = document.getElementById("heartsContainer");
+  const progressDots = document.querySelectorAll("#progressDots .dot");
+  const gameResultBanner = document.getElementById("gameResultBanner");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultDesc = document.getElementById("resultDesc");
+  const resultActionBtn = document.getElementById("resultActionBtn");
+
+  // 🗂️ 關卡資料庫
+  const levels = [
+    {
+      title: "第一關：雪地狐狸",
+      imgA: "fox.jpg",
+      imgB: "foxdiff.png",
+      differences: [
+        { id: 1, x: 20.5, y: 42.5, radius: 8.5, found: false },
+        { id: 2, x: 75.0, y: 20.5, radius: 8.5, found: false },
+        { id: 3, x: 75.5, y: 58.5, radius: 8.5, found: false }
+      ]
+    },
+    {
+      title: "第二關：九宮格駿馬",
+      imgA: "horse.png",
+      imgB: "horsediff.png",
+      differences: [
+        { id: 1, x: 23.0, y: 17.5, radius: 7.5, found: false }, // 1. 左上彩虹馬的眼睛顏色
+        { id: 2, x: 42.5, y: 53.5, radius: 7.5, found: false },
+        { id: 3, x: 92.5, y: 86.0, radius: 7.5, found: false }  // 3. 右下彩色斑馬的鼻頭顏色
+      ]
+    },
+    {
+      title: "第三關：印象派午後",
+      imgA: "painting.jpg",
+      imgB: "paintingdiff.png",
+      differences: [
+        { id: 1, x: 9.0,  y: 19.5, radius: 7.0, found: false }, // 1. 左上角河面帆船
+        { id: 2, x: 80.0, y: 6.0,  radius: 7.0, found: false }, // 2. 右上樹叢間的粉紅光點
+        { id: 3, x: 28.0, y: 80.9, radius: 6.0, found: false } // 
+      ]
+    }
+  ];
+
+  let currentLevelIndex = 0;
+  let lives = 3;
+  let foundCount = 0;
+  let isGameOver = false;
+
+  function loadLevel(index) {
+    currentLevelIndex = index;
+    const levelData = levels[currentLevelIndex];
+
+    lives = 3;
+    foundCount = 0;
+    isGameOver = false;
+
+    if (levelTitleEl) levelTitleEl.textContent = levelData.title;
+    imgLeft.src = levelData.imgA;
+    imgRight.src = levelData.imgB;
+
+    levelData.differences.forEach(d => d.found = false);
+    document.querySelectorAll(".found-circle, .wrong-mark").forEach(el => el.remove());
+
+    updateHeartsUI();
+    progressDots.forEach(dot => dot.classList.remove("found"));
+    gameResultBanner.style.display = "none";
+  }
+
+  function updateHeartsUI() {
+    let heartsHTML = "";
+    for (let i = 0; i < 3; i++) {
+      heartsHTML += i < lives ? "<span>❤️</span>" : "<span style='opacity:0.25'>🖤</span>";
+    }
+    heartsContainer.innerHTML = heartsHTML;
+  }
+
+  // 點擊「開始遊戲 (Start)」按鈕：從第一關開始
+  if (startBtn) {
+    startBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      letterModal.classList.remove("active");
+      if (floatingLetterBtn) {
+        floatingLetterBtn.style.setProperty("display", "block", "important");
+      }
+      loadLevel(0);
+      spotGameModal.classList.add("active");
+    });
+  }
+
+  // 關閉遊戲視窗
+  if (closeGameBtn) {
+    closeGameBtn.addEventListener("click", () => {
+      spotGameModal.classList.remove("active");
+    });
+  }
+
+  function drawBothCircles(xPercent, yPercent) {
+    [boardLeft, boardRight].forEach(board => {
+      const circle = document.createElement("div");
+      circle.className = "found-circle";
+      circle.style.left = `${xPercent}%`;
+      circle.style.top = `${yPercent}%`;
+      board.appendChild(circle);
+    });
+  }
+
+  function showWrongMark(board, xPercent, yPercent) {
+    const mark = document.createElement("div");
+    mark.className = "wrong-mark";
+    mark.textContent = "✕";
+    mark.style.left = `${xPercent}%`;
+    mark.style.top = `${yPercent}%`;
+    board.appendChild(mark);
+    setTimeout(() => mark.remove(), 700);
+  }
+
+  function handleBoardClick(e, board) {
+    if (isGameOver) return;
+
+    const currentDiffs = levels[currentLevelIndex].differences;
+    const rect = board.querySelector("img").getBoundingClientRect();
+    const clickX = ((e.clientX - rect.left) / rect.width) * 100;
+    const clickY = ((e.clientY - rect.top) / rect.height) * 100;
+
+    let hitDiff = null;
+    for (const diff of currentDiffs) {
+      if (!diff.found) {
+        const distance = Math.hypot(clickX - diff.x, clickY - diff.y);
+        if (distance <= diff.radius) {
+          hitDiff = diff;
+          break;
+        }
+      }
+    }
+
+    if (hitDiff) {
+      hitDiff.found = true;
+      drawBothCircles(hitDiff.x, hitDiff.y);
+      progressDots[foundCount].classList.add("found");
+      foundCount++;
+
+      if (foundCount === currentDiffs.length) {
+        isGameOver = true;
+        const levelAtClear = currentLevelIndex; // 記住當下關卡，避免等待期間被切換
+
+         setTimeout(() => {
+           // 如果玩家在這 1 秒內已經關閉或重開遊戲，就不要再彈出訊息
+        if (!spotGameModal.classList.contains("active") || currentLevelIndex !== levelAtClear) return;
+
+        if (currentLevelIndex < levels.length - 1) {
+          resultTitle.textContent = "✨ 第一關線索解開！";
+          resultDesc.textContent = "畫作背後的秘密正逐步浮現，準備好進入下一關了嗎？";
+          resultActionBtn.textContent = "Continue ➔";
+          resultActionBtn.onclick = () => {
+            loadLevel(currentLevelIndex + 1);
+          };
+        } else {
+          resultTitle.textContent = "🎉 所有線索全數解開！";
+          resultDesc.textContent = "你敏銳的觀察力揭開了美術館中的所有隱藏印記。";
+          resultActionBtn.textContent = "繼續探索美術館";
+          resultActionBtn.onclick = () => spotGameModal.classList.remove("active");
+        }
+
+        gameResultBanner.style.display = "flex";
+  }, 1000);
+      }
+    } else {
+      lives--;
+      updateHeartsUI();
+      showWrongMark(board, clickX, clickY);
+
+      if (lives <= 0) {
+        isGameOver = true;
+        resultTitle.textContent = "💔 觀察失誤過多";
+        resultDesc.textContent = "請冷靜下來，重新仔細比對兩幅畫作的細節。";
+        resultActionBtn.textContent = "重新挑戰本關";
+        resultActionBtn.onclick = () => loadLevel(currentLevelIndex);
+        gameResultBanner.style.display = "flex";
+      }
+    }
+  }
+
+  if (boardLeft && boardRight) {
+    boardLeft.addEventListener("click", (e) => handleBoardClick(e, boardLeft));
+    boardRight.addEventListener("click", (e) => handleBoardClick(e, boardRight));
   }
 });

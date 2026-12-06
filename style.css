@@ -87,7 +87,7 @@ body {
   box-shadow: 2px 2px 4px rgba(80, 60, 30, 0.12);
 }
 
-/* 2. 中央主畫作 (設定游標為指標，暗示可以點擊) */
+/* 2. 中央主畫作 */
 .custom-painting-center {
   position: relative;
   top: 15px;
@@ -292,7 +292,7 @@ body {
 }
 
 /* =========================================
-   多頁式信封彈窗樣式（修正分頁重疊版）
+   多頁式信封彈窗樣式
    ========================================= */
 .modal-overlay {
   position: fixed;
@@ -335,29 +335,22 @@ body {
   display: block;
 }
 
-/* 調整在信紙白色區域上的文字位置與範圍 */
 .letter-content {
   position: absolute;
-  top: 25%;            /* 往下移一點，避開上方裝飾圖騰與「致 偵探：」超出邊框的問題 */
-  left: 20%;           /* 往右移一點，讓左右邊距更對稱 */
-  width: 60%;          /* 調整文字區塊寬度，讓文字剛好包覆在信紙內 */
-  height: 55%;         /* 調整高度 */
+  top: 25%;
+  left: 20%;
+  width: 60%;
+  height: 55%;
   color: #3b3024;
   font-family: "Georgia", "Noto Serif TC", cursive, serif;
   line-height: 1.6;
   padding: 8px;
   overflow-y: auto;
-  /*  專門針對文字旋轉！如果覺得太斜或不夠斜，可以自行修改數字（例如 rotate(-3deg) 或 rotate(5deg)） */
   transform: rotate(-5deg); 
-  transform-origin: top left; /* 以左上角為基準旋轉，更好對齊信紙 */
+  transform-origin: top left;
   display: none !important;
 }
 
-.letter-content.active-page {
-  display: block !important;
-}
-
-/* 只有加上 active-page 的那一頁才會顯示 */
 .letter-content.active-page {
   display: block !important;
 }
@@ -379,7 +372,6 @@ body {
   font-size: 0.95rem;
 }
 
-/* Next 下一頁箭頭按鈕 */
 .next-btn {
   position: absolute;
   bottom: 35%;
@@ -405,7 +397,6 @@ body {
   transform: scale(1.1);
 }
 
-/* 關閉按鈕 */
 .close-btn {
   position: absolute;
   top: 6%;
@@ -429,4 +420,276 @@ body {
 .close-btn:hover {
   background: #8c2d2d;
   transform: scale(1.1);
+}
+
+.floating-letter-btn {
+  position: fixed !important;
+  bottom: 25px !important;
+  left: 25px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  z-index: 99999 !important;
+  width: 75px !important;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.floating-letter-btn:hover {
+  transform: scale(1.12);
+  filter: drop-shadow(0 6px 15px rgba(0, 0, 0, 0.7));
+}
+
+.floating-envelope-icon {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rule-buttons {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.action-btn {
+  background-color: #8c2d2d;
+  color: #ffefc5;
+  border: 2px solid #c2a370;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-family: "Georgia", "Noto Serif TC", serif;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-btn:hover {
+  background-color: #a03535;
+  transform: scale(1.08);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6);
+}
+
+/* =========================================
+   大家來找碴（找不同遊戲）樣式
+   ========================================= */
+.spot-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 15, 10, 0.88);
+  backdrop-filter: blur(6px);
+  z-index: 10000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.spot-modal-overlay.active {
+  display: flex;
+}
+
+.spot-game-container {
+  background-color: #ffefc5;
+  border: 3px solid #c2a370;
+  border-radius: 16px;
+  padding: 20px 25px 25px;
+  max-width: 920px;
+  width: 95vw;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  position: relative;
+  font-family: "Georgia", "Noto Serif TC", serif;
+  max-height: 96vh;
+  overflow-y: auto;
+}
+
+.spot-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(194, 163, 112, 0.5);
+}
+
+.spot-level-title {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: #3b3024;
+}
+
+.spot-status-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hearts-row {
+  font-size: 1.4rem;
+  letter-spacing: 4px;
+}
+
+.dots-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dots-row .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #8c2d2d;
+  background-color: transparent;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.dots-row .dot.found {
+  background-color: #8c2d2d;
+  transform: scale(1.2);
+}
+
+.spot-close-btn {
+  background-color: #8c2d2d;
+  color: #ffefc5;
+  border: 2px solid #c2a370;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+/* 左右雙圖並排區 */
+.spot-boards {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+/* 外框完全貼合圖片，不固定比例 */
+.image-wrapper {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 3px solid #3b3024;
+  cursor: crosshair;
+  user-select: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  line-height: 0;
+}
+
+/* 保持原比例，限制寬高，不會變形也不會超出螢幕 */
+.image-wrapper img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 230px);
+  -webkit-user-drag: none;
+}
+
+/* 遊戲結束/過關彈窗 */
+.game-result-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #3b3024;
+  color: #ffefc5;
+  border-radius: 14px;
+  padding: 30px 40px;
+  text-align: center;
+  border: 3px solid #c2a370;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+  z-index: 1010;
+  width: 85%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  animation: popUpBanner 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes popUpBanner {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.game-result-banner h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #f4d03f;
+}
+
+.game-result-banner p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #ffefc5;
+}
+
+.game-result-banner .action-btn {
+  margin-top: 5px;
+  background-color: #8c2d2d;
+  color: #ffefc5;
+  border: 2px solid #c2a370;
+  padding: 10px 24px;
+  border-radius: 25px;
+  font-family: "Georgia", "Noto Serif TC", serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.game-result-banner .action-btn:hover {
+  background-color: #a03535;
+  transform: scale(1.05);
+}
+
+/* 答對時的黃金光圈 & 答錯時的紅色叉叉 */
+.found-circle {
+  position: absolute;
+  width: 13%;
+  aspect-ratio: 1 / 1;
+  border: 4px solid #f4d03f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px rgba(244, 208, 63, 0.9), inset 0 0 8px rgba(244, 208, 63, 0.6);
+  pointer-events: none;
+  z-index: 20;
+  animation: popCircle 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes popCircle {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.wrong-mark {
+  position: absolute;
+  color: #d93829;
+  font-size: 2rem;
+  font-weight: bold;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+  animation: fadeOutMark 0.7s forwards;
+}
+
+@keyframes fadeOutMark {
+  0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
 }
