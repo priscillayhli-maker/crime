@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 🗂️ 關卡資料庫
   const levels = [
     {
-      title: "第一關：雪地狐狸",
+      title: "Level 1: easy",
       imgA: "fox.jpg",
       imgB: "foxdiff.png",
       differences: [
@@ -324,7 +324,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ]
     },
     {
-      title: "第二關：九宮格駿馬",
+      title: "Level 2: medium",
       imgA: "horse.png",
       imgB: "horsediff.png",
       differences: [
@@ -334,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ]
     },
     {
-      title: "第三關：印象派午後",
+      title: "Level 3: hard",
       imgA: "painting.jpg",
       imgB: "paintingdiff.png",
       differences: [
@@ -511,14 +511,14 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!spotGameModal.classList.contains("active") || currentLevelIndex !== levelAtClear) return;
 
           if (levelAtClear < levels.length - 1) {
-            resultTitle.textContent = `✨ 第${levelAtClear + 1}關線索解開！`;
-            resultDesc.textContent = "畫作背後的秘密正逐步浮現，準備好進入下一關了嗎？";
-            resultActionBtn.textContent = `進入第${levelAtClear + 2}關 ➔`;
+            resultTitle.textContent = `✨ Level Clear!`;
+            resultDesc.textContent = "Great job! You found all the differences in this level.";
+            resultActionBtn.textContent = `next level`;
             resultActionBtn.onclick = () => loadLevel(levelAtClear + 1);
           } else {
-            resultTitle.textContent = "🎉 所有線索全數解開！";
-            resultDesc.textContent = "你敏銳的觀察力揭開了美術館中的所有隱藏印記。";
-            resultActionBtn.textContent = "繼續探索美術館";
+            resultTitle.textContent = "Case Solved!";
+            resultDesc.textContent = "Amazing! You uncovered all the fakes and solved the mystery!";
+            resultActionBtn.textContent = "Back to Gallery";
             resultActionBtn.onclick = closeGame;
           }
 
@@ -532,9 +532,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (lives <= 0) {
         isGameOver = true;
-        resultTitle.textContent = "💔 觀察失誤過多";
-        resultDesc.textContent = "請冷靜下來，重新仔細比對兩幅畫作的細節。";
-        resultActionBtn.textContent = "重新挑戰本關";
+        resultTitle.textContent = "Calm down, too many mistakes!";
+        resultDesc.textContent = "Please try again. You can do it!";
+        resultActionBtn.textContent = "Restart Level";
         resultActionBtn.onclick = () => loadLevel(currentLevelIndex);
         gameResultBanner.style.display = "flex";
       }

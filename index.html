@@ -51,11 +51,6 @@
     <!-- 展廳地面與隔離圍欄 -->
     <div class="gallery-floor">
       
-      <!-- 古典半身雕像與石柱 -->
-      <div class="statue-pedestal">
-        <div class="bust-sculpture"></div>
-        <div class="pedestal-column"></div>
-      </div>
 
       <!-- 展品隔離圍欄 -->
       <div class="stanchion-barrier">
@@ -68,11 +63,6 @@
         <div class="post"></div>
       </div>
 
-      <!-- 歡迎標語牌 -->
-      <div class="welcome-banner">
-        <h1>THE MUSEUM OF WONDER</h1>
-        <p>布幕已揭開，歡迎步入畫作的世界</p>
-      </div>
 
     </div>
 
@@ -87,36 +77,36 @@
       
       <!-- 頁面 1：前情提要 -->
       <div id="page1" class="letter-content active-page">
-        <p class="letter-greeting">致 偵探：</p>
+        <p class="letter-greeting">Dear Detective,</p>
         <p class="letter-body">
-          今晚午夜，當美術館的鐘聲敲響第十二下時，館藏的珠寶與失落的真相將同時浮現。這是一場無聲的挑戰，而你，是被選中的解密者。
+          The real masterpiece has been stolen from the museum, and the painting on display is a fake! Can you spot the differences between the two artworks to uncover the truth?
         </p>
-        <p class="letter-sign">—— 匿名委託人</p>
+        <p class="letter-sign">—— Anonymous Client</p>
       </div>
 
       <!-- 頁面 2：遊戲規則 (初始隱藏) -->
       <div id="page2" class="letter-content">
-        <p class="letter-greeting">【 遊戲規則 】</p>
+        <p class="letter-greeting">【 How to Play 】</p>
         <p class="letter-body">
-          1. 仔細觀察美術館牆上的四幅畫作與周遭環境。<br>
-          2. 尋找隱藏的線索與密碼。<br>
-          3. 點擊正確的展品來推進劇情並解開真相！
+          1. Compare the two paintings side by side.<br>
+          2. Click on the differences you find in either picture.<br>
+          3. Find all hidden differences to solve the case!
         </p>
-        <p class="letter-sign">祝好運！</p>
+        <p class="letter-sign">Good luck!</p>
       </div>
 
       <!-- 下一頁箭頭按鈕 -->
-      <button type="button" id="nextPageBtn" class="next-btn" title="下一頁">➔</button>
+      <button type="button" id="nextPageBtn" class="next-btn" title="Next">➔</button>
+
+      <!-- 開始遊戲與取消按鈕：貼在信紙上、「Good luck!」下方，不用捲動就看得到 -->
+      <div id="ruleActions" class="rule-actions">
+        <button type="button" id="startBtn" class="action-btn start-btn">Start</button>
+        <button type="button" id="cancelBtn" class="action-btn cancel-btn">Cancel</button>
+      </div>
 
       <!-- 右上角關閉按鈕 -->
       <button type="button" id="closeModalBtn" class="close-btn" title="開始探索">✕</button>
 
-    </div>
-
-    <!-- 開始遊戲與取消按鈕：固定在畫面底部，不在信紙裡，不需要捲動就看得到 -->
-    <div id="ruleActions" class="rule-actions">
-      <button type="button" id="startBtn" class="action-btn start-btn">開始遊戲</button>
-      <button type="button" id="cancelBtn" class="action-btn cancel-btn">取消</button>
     </div>
   </div>
 
@@ -160,7 +150,7 @@
       <div id="gameResultBanner" class="game-result-banner" style="display: none;">
         <h2 id="resultTitle"></h2>
         <p id="resultDesc"></p>
-        <button type="button" id="resultActionBtn" class="action-btn">繼續探索美術館</button>
+        <button type="button" id="resultActionBtn" class="action-btn">Back to Gallery</button>
       </div>
 
     </div>

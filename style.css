@@ -310,7 +310,6 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  padding-bottom: 64px; /* 替底部的按鈕留位置 */
   background-color: rgba(20, 16, 12, 0.82);
   backdrop-filter: blur(4px);
   display: flex;
@@ -331,7 +330,7 @@ body {
 .envelope-container {
   position: relative;
   /* 寬度同時受「螢幕寬」與「螢幕高」限制，矮螢幕上信封會自動縮小，不會被切到 */
-  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 150px) * var(--envelope-ratio)));
+  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 40px) * var(--envelope-ratio)));
   container-type: inline-size; /* 讓信紙文字能跟著信封大小縮放（cqw） */
   transform: scale(0.92) translateY(15px);
   transition: transform 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
@@ -371,21 +370,22 @@ body {
 .letter-greeting {
   font-weight: bold;
   font-size: 1.05rem;
-  font-size: 3.4cqw;
-  margin-bottom: 8px;
+  font-size: 3.1cqw;
+  margin-bottom: 6px;
 }
 
 .letter-body {
   font-size: 0.95rem;
-  font-size: 3cqw;
-  margin-bottom: 12px;
+  font-size: 2.7cqw;
+  margin-bottom: 8px;
 }
 
 .letter-sign {
   text-align: right;
   font-style: italic;
   font-size: 0.95rem;
-  font-size: 3cqw;
+  font-size: 2.7cqw;
+  padding-right: 50px;
 }
 
 .next-btn {
@@ -463,14 +463,14 @@ body {
   display: block;
 }
 
-/* 開始遊戲 / 取消：固定在畫面底部，不放在會捲動的信紙裡 */
+/* 開始遊戲 / 取消：貼在信紙上、「Good luck!」下方（位置與大小都跟著信封縮放） */
 .rule-actions {
   display: none;
   position: absolute;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom), 5vh);
-  transform: translateX(-50%);
-  gap: 15px;
+  left: 65%;
+  bottom: 33%;
+  transform: translateX(-50%) rotate(-4deg);
+  gap: 3cqw;
   align-items: center;
   z-index: 20;
   white-space: nowrap;
@@ -482,8 +482,14 @@ body {
 }
 
 @keyframes actionsFadeIn {
-  0% { opacity: 0; transform: translate(-50%, 10px); }
-  100% { opacity: 1; transform: translate(-50%, 0); }
+  0% { opacity: 0; transform: translateX(-50%) rotate(-4deg) translateY(8px); }
+  100% { opacity: 1; transform: translateX(-50%) rotate(-4deg) translateY(0); }
+}
+
+.rule-actions .action-btn {
+  padding: 1.3cqw 4cqw;
+  font-size: 2.7cqw;
+  border-width: 2px;
 }
 
 /* 「開始遊戲」輕輕閃動，吸引第一次玩的人注意 */
@@ -786,13 +792,9 @@ body:has(.spot-modal-overlay.active) .floating-letter-btn {
    手機（豎屏轉出來的橫版、或真正橫屏）共用的緊湊排版
    --------------------------------------------------------- */
 
-/* 信封：字縮小、按鈕縮小，開始 / 取消固定在畫面底部 */
-html[data-device="phone"] .modal-overlay {
-  padding-bottom: 58px;
-}
-
+/* 信封：字縮小、按鈕縮小，開始 / 取消貼在信紙上 */
 html[data-device="phone"] .envelope-container {
-  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 90px) * var(--envelope-ratio)));
+  width: min(520px, calc(var(--sw) * 0.9), calc((var(--sh) - 30px) * var(--envelope-ratio)));
 }
 
 html[data-device="phone"] .letter-content {
@@ -831,14 +833,9 @@ html[data-device="phone"] .close-btn {
   font-size: 0.8rem;
 }
 
-html[data-device="phone"] .rule-actions {
-  bottom: max(10px, env(safe-area-inset-bottom));
-  gap: 12px;
-}
-
 html[data-device="phone"] .rule-actions .action-btn {
-  padding: 8px 20px;
-  font-size: 0.85rem;
+  padding: 1.4cqw 4cqw;
+  font-size: 2.7cqw;
 }
 
 html[data-device="phone"] .floating-letter-btn {
