@@ -209,8 +209,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const floatingLetterBtn = document.getElementById("floatingLetterBtn");
   const cancelBtn = document.getElementById("cancelBtn");
   const startBtn = document.getElementById("startBtn");
+  const ruleActions = document.getElementById("ruleActions");
 
   let currentPage = 1;
+
+  // 「開始遊戲 / 取消」固定在畫面底部：只有規則頁（第 2 頁）才顯示
+  function syncRuleActions() {
+    if (ruleActions) {
+      ruleActions.classList.toggle("show", currentPage === 2);
+    }
+  }
 
   // 1. 點擊 Next 箭頭切換頁面
   if (nextPageBtn) {
@@ -221,6 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
         page2.classList.add("active-page");
         currentPage = 2;
         nextPageBtn.style.display = "none";
+        syncRuleActions();
       }
     });
   }
@@ -258,6 +267,7 @@ document.addEventListener("DOMContentLoaded", () => {
     floatingLetterBtn.addEventListener("click", (e) => {
       e.preventDefault();
       letterModal.classList.add("active");
+      syncRuleActions();
     });
   }
 
