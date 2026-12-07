@@ -236,6 +236,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentPage = 1;
 
+  // 左下角信封（遊戲選單）：顯示時加上跳動 + 提示泡泡，玩家點過一次後就不再打擾
+  let menuHintDismissed = false;
+  let bubbleTimer = null;
+
+  function showFloatingBtn(withBubble) {
+    if (!floatingLetterBtn) return;
+    floatingLetterBtn.style.setProperty("display", "block", "important");
+    if (menuHintDismissed) return;
+    floatingLetterBtn.classList.add("attention");
+    if (withBubble) {
+      floatingLetterBtn.classList.add("show-bubble");
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => floatingLetterBtn.classList.remove("show-bubble"), 9000);
+    }
+  }
+
+  function dismissMenuHint() {
+    menuHintDismissed = true;
+    clearTimeout(bubbleTimer);
+    if (floatingLetterBtn) floatingLetterBtn.classList.remove("attention", "show-bubble");
+  }
+
   // 「開始遊戲 / 取消」固定在畫面底部：只有規則頁（第 2 頁）才顯示
   function syncRuleActions() {
     if (ruleActions) {
@@ -279,9 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cancelBtn.addEventListener("click", (e) => {
       e.preventDefault();
       letterModal.classList.remove("active");
-      if (floatingLetterBtn) {
-        floatingLetterBtn.style.setProperty("display", "block", "important");
-      }
+      showFloatingBtn(true);
     });
   }
 
@@ -289,6 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (floatingLetterBtn) {
     floatingLetterBtn.addEventListener("click", (e) => {
       e.preventDefault();
+      dismissMenuHint();
       letterModal.classList.add("active");
       syncRuleActions();
     });
@@ -302,6 +323,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const levelTitleEl = document.querySelector(".spot-level-title");
   const boardLeft = document.getElementById("boardLeft");
   const boardRight = document.getElementById("boardRight");
+  const spotBoardsEl = document.querySelector(".spot-boards");
   const imgLeft = boardLeft.querySelector("img");
   const imgRight = boardRight.querySelector("img");
   const heartsContainer = document.getElementById("heartsContainer");
@@ -345,6 +367,34 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
+  // 🖼️ 圖片預先載入並解碼：過關後換下一關時，圖片已經在記憶體裡，不用再等
+  const imageCache = {};
+  function preloadImage(src) {
+    if (!imageCache[src]) {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = src;
+      imageCache[src] = im.decode
+        ? im.decode().catch(() => {}) // 載入或解碼失敗也不要卡住遊戲
+        : new Promise((resolve) => {
+            im.onload = im.onerror = resolve;
+          });
+    }
+    return imageCache[src];
+  }
+
+  // 依關卡順序預載所有圖片（等網頁本身載完、布幕動畫開始後再做，不跟首頁搶頻寬）
+  function preloadAllLevels() {
+    levels.forEach((lv) => {
+      preloadImage(lv.imgA);
+      preloadImage(lv.imgB);
+    });
+  }
+  if (document.readyState === "complete") setTimeout(preloadAllLevels, 500);
+  else window.addEventListener("load", () => setTimeout(preloadAllLevels, 500));
+
+  let loadToken = 0; // 防止連續切換關卡時，舊的載入結果蓋掉新的
+
   let currentLevelIndex = 0;
   let lives = 3;
   let foundCount = 0;
@@ -360,11 +410,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     lives = 3;
     foundCount = 0;
-    isGameOver = false;
+    isGameOver = true; // 圖片準備好之前先不接受點擊，避免點在舊圖或空白上被扣愛心
 
     if (levelTitleEl) levelTitleEl.textContent = levelData.title;
-    imgLeft.src = levelData.imgA;
-    imgRight.src = levelData.imgB;
+
+    // 等兩張圖都載入並解碼完，再一起換上去；預載過的話幾乎是瞬間完成
+    const token = ++loadToken;
+    spotBoardsEl.classList.add("loading");
+    Promise.all([preloadImage(levelData.imgA), preloadImage(levelData.imgB)]).then(() => {
+      if (token !== loadToken) return; // 已經切到別關了
+      imgLeft.src = levelData.imgA;
+      imgRight.src = levelData.imgB;
+      spotBoardsEl.classList.remove("loading");
+      isGameOver = false;
+    });
+
+    // 同時偷偷把下一關的圖也準備好
+    const nextLevel = levels[index + 1];
+    if (nextLevel) {
+      preloadImage(nextLevel.imgA);
+      preloadImage(nextLevel.imgB);
+    }
 
     levelData.differences.forEach((d) => (d.found = false));
     document.querySelectorAll(".found-circle, .wrong-mark").forEach((el) => el.remove());
@@ -414,6 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     clearTimeout(clearTimer);
     spotGameModal.classList.remove("active");
     restoreOrientation();
+    showFloatingBtn(true);
   }
 
   // 點擊「開始遊戲 (Start)」按鈕：從第一關開始
@@ -421,9 +488,7 @@ document.addEventListener("DOMContentLoaded", () => {
     startBtn.addEventListener("click", (e) => {
       e.preventDefault();
       letterModal.classList.remove("active");
-      if (floatingLetterBtn) {
-        floatingLetterBtn.style.setProperty("display", "block", "important");
-      }
+      showFloatingBtn(false);
 
       // 只有手機才嘗試全螢幕 + 鎖定橫屏（iPhone 不支援，改由 CSS 把遊戲視窗轉成橫版）
       // 一開始首頁與信封都是直的，直到按下「開始遊戲」才變橫
