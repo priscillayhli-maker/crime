@@ -153,7 +153,11 @@
       <div id="gameResultBanner" class="game-result-banner" style="display: none;">
         <h2 id="resultTitle"></h2>
         <p id="resultDesc"></p>
-        <button type="button" id="resultActionBtn" class="action-btn">Back to Gallery</button>
+        <div class="result-actions">
+          <button type="button" id="resultActionBtn" class="action-btn">Back to Gallery</button>
+          <!-- 只有通關最後一關才會顯示：播放結束布幕動畫 -->
+          <button type="button" id="resultEndBtn" class="action-btn end-btn" style="display: none;">End</button>
+        </div>
       </div>
 
     </div>

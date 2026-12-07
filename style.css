@@ -808,6 +808,56 @@ body {
   transform: scale(1.05);
 }
 
+/* 過關視窗的按鈕列：「Back to Gallery」與最後一關才有的「End」 */
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.game-result-banner .end-btn {
+  background-color: transparent;
+  color: #f4d03f;
+  border-color: #f4d03f;
+}
+
+.game-result-banner .end-btn:hover {
+  background-color: rgba(244, 208, 63, 0.18);
+}
+
+/* 結束畫面：關幕之後，在布幕上顯示 The End */
+.end-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  color: #ffefc5;
+  font-family: "Georgia", "Noto Serif TC", serif;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.end-screen.visible {
+  opacity: 1;
+}
+
+.end-screen h1 {
+  font-size: clamp(2rem, 8vw, 3.6rem);
+  letter-spacing: 4px;
+}
+
+.end-screen p {
+  font-size: clamp(0.95rem, 3vw, 1.2rem);
+  margin-bottom: 8px;
+}
+
 /* 答對時的黃金光圈 & 答錯時的紅色叉叉 */
 .found-circle {
   position: absolute;
